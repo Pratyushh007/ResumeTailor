@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+data/profile.json
+data/projects.json
+data/applications.sqlite3*
+data/.*.tmp
+.streamlit/secrets.toml
+.env
+output/

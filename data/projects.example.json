@@ -1,0 +1,34 @@
+{
+  "projects": [
+    {
+      "id": "grocery", "title": "Grocery Catalog", "subtitle": "Android e-commerce app", "date": "May 2026",
+      "technologies": ["Kotlin", "Jetpack Compose", "StateFlow"], "keywords": ["Android", "mobile", "cart"],
+      "link": {"label": "GitHub", "url": "https://github.com/example/grocery", "icon": "github"},
+      "facts": {
+        "catalog": "Built an Android grocery catalog with Kotlin and Jetpack Compose.",
+        "cart": "Used StateFlow to keep product filters and cart updates in sync."
+      }
+    },
+    {
+      "id": "reminders", "title": "Reminder Planner", "subtitle": "Offline activity tracker", "date": "March 2026",
+      "technologies": ["Kotlin", "Jetpack Compose", "Room Database"], "keywords": ["Android", "mobile", "offline"],
+      "facts": {
+        "scheduling": "Created recurring reminders and displayed upcoming events in a Compose interface.",
+        "storage": "Persisted reminder data locally using Room Database."
+      }
+    },
+    {
+      "id": "studio", "title": "Studio Website", "subtitle": "Web development project", "date": "June 2026",
+      "technologies": ["JavaScript", "HTML", "CSS", "GitHub"], "keywords": ["frontend", "web"],
+      "link": {"label": "Live Website", "url": "https://example.com/?view=work&mode=public#demo", "icon": "website"},
+      "facts": {
+        "search": "Added a JavaScript search filter for the live project gallery.",
+        "releases": "Reviewed frontend changes in GitHub and tested the gallery before each release."
+      }
+    }
+  ],
+  "skills": {
+    "Languages": ["Kotlin", "Jetpack Compose", "Python", "SQL", "JavaScript", "HTML", "CSS"],
+    "Developer Tools": ["Android Studio", "GitHub", "Postman", "Figma"]
+  }
+}

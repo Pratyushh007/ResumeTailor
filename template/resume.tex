@@ -1,0 +1,45 @@
+% Layout adapted from the supplied MIT-licensed resume source.
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[left=1.4cm,top=0.8cm,right=1.2cm,bottom=1cm]{geometry}
+\usepackage{tabularx,enumitem,titlesec,fontawesome5}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{empty}
+\raggedright
+\urlstyle{same}
+\setlength{\tabcolsep}{0pt}
+\setlength{\parindent}{0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+\titleformat{\section}{\scshape\raggedright\large}{}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\setlist[itemize,1]{leftmargin=*,label=\textbullet,labelsep=1mm,nosep,itemsep=2pt}
+\setlist[itemize,2]{leftmargin=3ex,rightmargin=2ex,label=\textendash,nosep}
+
+\newcommand{\resumeEntry}[4]{%
+  \item \begin{tabularx}{\linewidth}[t]{@{}L@{\hspace{1em}}r@{}}%
+    \textbf{#1} & \textit{\footnotesize #3} \\
+    \footnotesize\textit{#2} & \footnotesize #4
+  \end{tabularx}\par
+}
+\newcommand{\resumeDetail}[3]{%
+  \item \begin{tabularx}{\linewidth}[t]{@{}L@{\hspace{1em}}r@{}}%
+    \textbf{#1} #2 & \textit{\footnotesize #3}
+  \end{tabularx}%
+}
+
+\begin{document}
+\begin{tabularx}{\linewidth}{@{}L R@{}}
+%% HEADER %%
+\end{tabularx}
+
+%% EDUCATION %%
+%% PROJECTS %%
+%% EXPERIENCE %%
+%% SKILLS %%
+%% PROBLEM_SOLVING %%
+%% CERTIFICATIONS %%
+\end{document}

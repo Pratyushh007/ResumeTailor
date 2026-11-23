@@ -1,0 +1,18 @@
+{
+  "name": "Avery Shah",
+  "headline": ["Bachelor of Technology", "Computer Science '27", "Sample Engineering College"],
+  "phone": "+91-00000-00000",
+  "emails": ["avery@example.com", "avery@college.example"],
+  "links": [
+    {"label": "GitHub", "url": "https://github.com/example", "icon": "github"},
+    {"label": "LinkedIn", "url": "https://www.linkedin.com/", "icon": "linkedin"}
+  ],
+  "education": [{"school": "Sample Engineering College", "degree": "Bachelor of Technology in Computer Science", "date": "2023 – 2027", "location": "Ghaziabad, UP"}],
+  "experience": [{
+    "role": "Software Developer Intern", "organization": "Sample Studio", "date": "June 2026 – July 2026",
+    "bullets": ["Added input validation to a web form and documented the expected request format.", "Ran manual regression checks before publishing frontend updates."]
+  }],
+  "coursework": ["Data Structures & Algorithms", "Database Systems", "Operating Systems"],
+  "problem_solving": [{"name": "LeetCode", "link": {"label": "View sample profile", "url": "https://leetcode.com/"}}],
+  "certifications": [{"name": "Sample Web Development Course", "issuer": "Sample Academy", "date": "January 2026"}]
+}
