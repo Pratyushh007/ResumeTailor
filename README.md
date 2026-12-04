@@ -39,7 +39,7 @@ On this Windows machine, the portable Ollama runtime and Qwen model are under `%
 - `data/profile.json` contains fixed information such as contact links, education, experience, coursework, problem solving, and certifications.
 - `data/projects.json` contains projects, their actual technologies, approved skill lists, and saved project facts. Give every project a unique ID and every project fact a unique key within that project. Keep each fact on one line under 221 characters. Each fact can also serve as a bullet in keyword mode.
 - `data/*.example.json` are fictional examples. If both personal files are missing, the app shows the sample profile. The personal JSON files and generated `output/` are ignored by Git. Keep them off public repos. A folder inside OneDrive is still subject to your OneDrive sync settings.
-- `template/resume.tex` is the editable layout. Keep the `%% SECTION %%` markers in place so Python can insert the content. The current layout uses up to three projects and two bullets per project and requires the finished PDF to fit on one page.
+- `template/resume.tex` is the editable layout. Keep the `%% SECTION %%` markers in place so Python can insert the content. Drafts use up to three projects and aim for two or three distinct bullets per project when evidence allows. Use **Add a project point** in the draft to enter a fact or review a suggestion from a linked GitHub repository. You can shorten a three-bullet entry to two to fit the one-page PDF.
 
 ## Projects & Skills
 

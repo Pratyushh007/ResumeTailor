@@ -1,16 +1,20 @@
 """Local Streamlit interface for tailoring and exporting a resume."""
 
 import http.client
+import hashlib
 import io
 import sqlite3
+from urllib.parse import urlsplit
 
 import streamlit as st
 from pypdf import PdfReader
 
 from local_store import pinned_projects, save_application, save_pins
 from match_review import match_review
+from inventory import read_inventory, save_inventory
+from github_import import draft_from_github
 from render import compile_pdf, render_source
-from tailor import MAX_BULLET_LENGTH, MAX_JOB_LENGTH, MAX_PROJECTS, SKILL_LIMITS, generate, load_data, redraft_bullet, select_project
+from tailor import MAX_BULLETS, MAX_BULLET_LENGTH, MAX_JOB_LENGTH, MAX_PROJECTS, SKILL_LIMITS, generate, load_data, project_evidence, redraft_bullet, select_project
 
 st.title("Resume Tailor")
 
@@ -33,6 +37,10 @@ if using_sample:
     st.info("You’re using the fictional sample profile.")
 
 projects = {project["id"]: project for project in inventory["projects"]}
+if using_sample:
+    for project_id, facts in st.session_state.get("sample_extra_facts", {}).items():
+        if project_id in projects:
+            projects[project_id]["facts"].update(facts)
 scope = "sample" if using_sample else "personal"
 pin_key = f"pinned-{scope}"
 
@@ -125,6 +133,64 @@ for selection in draft["projects"]:
         later.button("Move later", key=f"down-{revision}-{project_id}", disabled=position == len(order) - 1,
                      on_click=move_project, args=(position, 1))
         st.caption(", ".join(project["technologies"]))
+        bullets = selection["bullets"]
+        with st.popover("Add a project point"):
+            url = project.get("link", {}).get("url", "")
+            point_key = f"new-point-{revision}-{project_id}"
+            if not using_sample and urlsplit(url).hostname in {"github.com", "www.github.com"}:
+                suggestions_key = f"repo-points-{url}"
+                if st.button("Find points from GitHub", key=f"find-{revision}-{project_id}"):
+                    try:
+                        with st.spinner("Reading the repository description and README…"):
+                            repo_draft, _ = draft_from_github(url)
+                        st.session_state[suggestions_key] = repo_draft
+                    except (OSError, ValueError) as exc:
+                        st.error(str(exc))
+                if repo_draft := st.session_state.get(suggestions_key):
+                    if not repo_draft["bullets"]:
+                        st.info("This repository has too little documented detail. Enter a point below.")
+                    for n, proposal in enumerate(repo_draft["bullets"]):
+                        st.text(proposal["text"])
+                        st.caption(" ".join(repo_draft["evidence"][k] for k in proposal["fact_ids"]))
+                        if st.button("Use suggestion", key=f"suggest-{revision}-{project_id}-{n}"):
+                            st.session_state[point_key] = proposal["text"]
+            with st.form(f"add-point-{revision}-{project_id}", clear_on_submit=True):
+                point = st.text_area("New project point", key=point_key, max_chars=MAX_BULLET_LENGTH,
+                                     help="Describe one feature, contribution or verified result.").strip()
+                slot = len(bullets)
+                if slot >= MAX_BULLETS:
+                    slot = st.selectbox("Replace in this draft", range(len(bullets)),
+                                        index=len(bullets)-1, format_func=lambda n, items=tuple(b["text"] for b in bullets): items[n])
+                add = st.form_submit_button("Add to sample draft" if using_sample else "Save point and use in draft")
+            if add:
+                if not point or len(point.splitlines()) != 1:
+                    st.error("Enter one point on a single line.")
+                elif any(b["text"].casefold() == point.casefold() for b in bullets):
+                    st.info("This point is already in the draft.")
+                else:
+                    fact_id = next((k for k, v in project["facts"].items() if v == point),
+                                   "point-" + hashlib.sha256(point.encode()).hexdigest())
+                    try:
+                        if fact_id not in project["facts"] and not using_sample:
+                            raw, version = read_inventory()
+                            saved = next((p for p in raw["projects"] if p["id"] == project_id), None)
+                            if saved is None or project_evidence(saved) != project["facts"]:
+                                raise ValueError("The saved project changed. Generate a new draft and try again.")
+                            saved["facts"][fact_id] = point
+                            save_inventory(raw, version)
+                        elif using_sample:
+                            st.session_state.setdefault("sample_extra_facts", {}).setdefault(project_id, {})[fact_id] = point
+                    except (OSError, ValueError) as exc:
+                        st.error(str(exc))
+                    else:
+                        project["facts"][fact_id] = point
+                        st.session_state["draft_inventory"] = inventory
+                        bullets[slot:slot+1] = [{"text": point, "fact_ids": [fact_id]}]
+                        st.session_state["bullet_replacement"] = (f"bullet-{revision}-{project_id}-{slot+1}", point)
+                        st.rerun()
+        if len(bullets) == 3 and st.button("Use first two bullets", key=f"trim-{revision}-{project_id}"):
+            bullets.pop()
+            st.rerun()
         for index, bullet in enumerate(selection["bullets"], start=1):
             widget_key = f"bullet-{revision}-{project_id}-{index}"
             if widget_key not in st.session_state:
@@ -143,6 +209,9 @@ for selection in draft["projects"]:
                     st.rerun()
             supporting_facts = [project["facts"].get(fact_id, "Missing fact") for fact_id in bullet["fact_ids"]]
             st.text("Supporting facts\n" + "\n".join(supporting_facts))
+            for fact_id in bullet["fact_ids"]:
+                if source_url := project.get("fact_sources", {}).get(fact_id):
+                    st.link_button("View project source", source_url, key=f"source-{widget_key}-{fact_id}")
 
 for group, limit in SKILL_LIMITS.items():
     available = list(dict.fromkeys(inventory["skills"].get(group, [])))
